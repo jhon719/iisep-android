@@ -25,6 +25,9 @@ final wardAttendancesProvider = FutureProvider.autoDispose.family(
 final availableCoursesProvider = FutureProvider.autoDispose(
     (ref) => ref.watch(portalRepositoryProvider).availableCourses());
 
+final contactDataProvider = FutureProvider.autoDispose(
+    (ref) => ref.watch(portalRepositoryProvider).contactData());
+
 String shortDate(DateTime? d) =>
     d == null ? '' : DateFormat('d MMM', 'es').format(d);
 

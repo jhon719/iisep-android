@@ -195,6 +195,8 @@ class PortalEnrollment {
     required this.classroom,
     required this.teacher,
     required this.schedule,
+    this.courseId = 0,
+    this.notes = '',
     required this.status,
     required this.statusLabel,
     required this.canModify,
@@ -209,6 +211,8 @@ class PortalEnrollment {
         classroom: _s(j['classroom_name']),
         teacher: _s(j['teacher_name']),
         schedule: scheduleText(j['schedules']),
+        courseId: _i(j['scheduled_course_id']),
+        notes: _s(j['notes']),
         status: _s(j['status']),
         statusLabel: _s(j['status_label']),
         canModify: j['can_modify'] == true,
@@ -217,7 +221,9 @@ class PortalEnrollment {
         summary: AttendanceSummary.fromJson(j['attendance_summary']),
       );
   final int id;
+  final int courseId; // apertura en la que está
   final String name, branch, classroom, teacher, schedule, status, statusLabel;
+  final String notes;
   final bool canModify;
   final DateTime? start, end;
   final AttendanceSummary summary;
@@ -279,6 +285,18 @@ class Ward {
   final List<String> careers;
 }
 
+/// Datos que cada usuario puede cambiar de sí mismo.
+class ContactData {
+  const ContactData({this.email = '', this.phone = '', this.birthDate});
+  factory ContactData.fromJson(Json j) => ContactData(
+        email: _s(j['email']),
+        phone: _s(j['phone']),
+        birthDate: _d(j['birth_date']),
+      );
+  final String email, phone;
+  final DateTime? birthDate;
+}
+
 abstract class PortalRepository {
   Future<List<ClassSession>> sessions(
       {required bool teacher, required DateTime date});
@@ -299,5 +317,11 @@ abstract class PortalRepository {
   Future<void> preEnroll(int courseId, {int? wardId});
   Future<void> cancelPreEnrollment(int enrollmentId,
       {required bool asGuardian});
+
+  /// Cambia de curso o la nota; lo que va en null se deja como está.
+  Future<void> updatePreEnrollment(int enrollmentId,
+      {required bool asGuardian, int? courseId, String? notes});
+  Future<ContactData> contactData();
+  Future<void> updateContactData(ContactData data);
   Future<void> changePassword(String current, String next);
 }

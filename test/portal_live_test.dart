@@ -82,6 +82,63 @@ void main() {
           throwsA(isA<BusinessRuleException>()));
     });
 
+    test('mis datos: guardar, vaciar y correo no válido', () async {
+      final api = ApiRepository(url!);
+      await api.login('vrios', 'alumno123');
+      final antes = await api.contactData();
+      await api.updateContactData(ContactData(
+          email: 'prueba@iisep.test',
+          phone: '999111222',
+          birthDate: DateTime(2001, 3, 9)));
+      final d = await api.contactData();
+      expect(d.email, 'prueba@iisep.test');
+      expect(d.phone, '999111222');
+      expect(d.birthDate, DateTime(2001, 3, 9));
+      await api.updateContactData(const ContactData());
+      final vacio = await api.contactData();
+      expect([vacio.email, vacio.phone, vacio.birthDate], ['', '', null]);
+      await expectLater(
+          api.updateContactData(const ContactData(email: 'sin-arroba')),
+          throwsA(isA<BusinessRuleException>()));
+      await api.updateContactData(antes);
+    });
+
+    test('estudiante: cambiar de curso y la nota de la preinscripción',
+        () async {
+      final api = ApiRepository(url!);
+      await api.login('vrios', 'alumno123');
+      final taken = {for (final e in (await api.myCourses()).items) e.courseId};
+      PortalEnrollment? mine;
+      var changed = false;
+      for (final c in await api.availableCourses()) {
+        if (c.full || taken.contains(c.id)) continue;
+        try {
+          if (mine == null) {
+            await api.preEnroll(c.id);
+            mine = (await api.myCourses())
+                .items
+                .firstWhere((e) => e.courseId == c.id);
+          } else {
+            await api.updatePreEnrollment(mine.id,
+                asGuardian: false, courseId: c.id, notes: 'Turno noche');
+            final now = (await api.myCourses())
+                .items
+                .firstWhere((e) => e.id == mine!.id);
+            expect(now.courseId, c.id);
+            expect(now.notes, 'Turno noche');
+            changed = true;
+            break;
+          }
+        } on BusinessRuleException {
+          continue; // curso cerrado o ya cursado: probar otro
+        }
+      }
+      if (mine != null) {
+        await api.cancelPreEnrollment(mine.id, asGuardian: false);
+      }
+      expect(changed, isTrue);
+    });
+
     test('apoderado: estudiantes, cursos y asistencias', () async {
       final api = ApiRepository(url!);
       final u = await api.login('jmendoza', 'padre123');

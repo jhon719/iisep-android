@@ -700,6 +700,38 @@ class ApiRepository
       );
 
   @override
+  Future<void> updatePreEnrollment(int enrollmentId,
+          {required bool asGuardian, int? courseId, String? notes}) =>
+      _send(
+        'PUT',
+        '${asGuardian ? '/apoderado' : '/estudiante'}/matriculas/$enrollmentId',
+        body: {
+          if (courseId != null) 'scheduled_course_id': courseId,
+          if (notes != null) 'notes': notes,
+        },
+        rule: true,
+      );
+
+  @override
+  Future<ContactData> contactData() async {
+    final d = await _send('GET', '/perfil') as Map;
+    return ContactData.fromJson(d['data'] as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> updateContactData(ContactData data) => _send(
+        'PUT',
+        '/perfil',
+        body: {
+          'email': data.email,
+          'phone': data.phone,
+          'birth_date':
+              data.birthDate == null ? null : _ymd(data.birthDate!),
+        },
+        rule: true,
+      );
+
+  @override
   Future<void> changePassword(String current, String next) => _send(
         'PUT',
         '/perfil/password',

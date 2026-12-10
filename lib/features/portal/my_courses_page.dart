@@ -6,9 +6,10 @@ import '../../data/portal.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets.dart';
 import 'common.dart';
+import 'edit_enrollment_dialog.dart';
 
-/// Tarjeta de una matrícula; permite anular la preinscripción cuando el
-/// servidor lo autoriza.
+/// Tarjeta de una matrícula; permite cambiar o anular la preinscripción cuando
+/// el servidor lo autoriza.
 class EnrollmentCard extends ConsumerWidget {
   const EnrollmentCard(this.e,
       {super.key, required this.asGuardian, required this.onChanged});
@@ -50,6 +51,17 @@ class EnrollmentCard extends ConsumerWidget {
     }
   }
 
+  Future<void> _edit(BuildContext context, WidgetRef ref) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => EditEnrollmentDialog(e, asGuardian: asGuardian),
+    );
+    if (saved != true) return;
+    onChanged();
+    ref.invalidate(availableCoursesProvider);
+    if (context.mounted) snack(context, 'Preinscripción actualizada.');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => InfoCard(
         title: e.name,
@@ -60,12 +72,23 @@ class EnrollmentCard extends ConsumerWidget {
           e.teacher,
           e.schedule,
           'Del ${shortDate(e.start)} al ${shortDate(e.end)}',
+          if (e.notes.isNotEmpty) 'Nota: ${e.notes}',
           e.summary.text,
         ],
         footer: e.canModify
-            ? OutlinedButton(
-                onPressed: () => _cancel(context, ref),
-                child: const Text('Anular preinscripción'),
+            ? Wrap(
+                spacing: Tk.s2,
+                runSpacing: Tk.s2,
+                children: [
+                  FilledButton(
+                    onPressed: () => _edit(context, ref),
+                    child: const Text('Cambiar'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => _cancel(context, ref),
+                    child: const Text('Anular preinscripción'),
+                  ),
+                ],
               )
             : null,
       );

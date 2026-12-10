@@ -6,6 +6,7 @@ import '../../data/providers.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 import 'common.dart';
+import 'contact_card.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -71,7 +72,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             title: user.fullName,
             lines: ['Usuario: ${user.username}', user.role.label],
           ),
-          if (!isDemo)
+          if (!isDemo) ...[
+            const ContactCard(),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(Tk.s4),
@@ -105,6 +107,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
