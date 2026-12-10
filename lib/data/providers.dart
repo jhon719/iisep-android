@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api_repository.dart';
 import 'mock_repository.dart';
+import 'people.dart';
 import 'portal.dart';
 import 'token_store.dart';
 import 'models.dart';
@@ -58,6 +59,9 @@ final catalogRepositoryProvider =
 
 final portalRepositoryProvider =
     Provider<PortalRepository>((ref) => _as(ref));
+
+final peopleRepositoryProvider =
+    Provider<PeopleRepository>((ref) => _as(ref));
 
 /// Todo lo que depende de quién ingresó; se descarta al cerrar sesión.
 final sessionDataProviders = [

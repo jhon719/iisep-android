@@ -1,4 +1,5 @@
 import '../data/models.dart';
+import '../data/people.dart';
 
 /// Permisos de sedes y aulas según ROLES_Y_PERMISOS.md. Solo ocultan botones:
 /// el servidor vuelve a validar cada acción.
@@ -59,4 +60,32 @@ extension SchedulePermissions on AuthUser {
 /// Carreras, módulos, cursos y talleres: exclusivo de la Dirección General.
 extension CatalogPermissions on AuthUser {
   bool get canManageCatalog => isGlobalAdmin;
+}
+
+/// Alumnos, docentes y personal.
+extension PeoplePermissions on AuthUser {
+  List<PersonKind> get visiblePeople => [
+        PersonKind.student,
+        PersonKind.teacher,
+        if (isGlobalAdmin) PersonKind.staff,
+      ];
+
+  bool canEditPeople(PersonKind k) => switch (k) {
+        PersonKind.student => hasLevel(2),
+        PersonKind.teacher => hasLevel(3),
+        PersonKind.staff => isGlobalAdmin,
+      };
+
+  bool canDeactivate(PersonKind k) =>
+      k == PersonKind.student ? hasLevel(3) : isGlobalAdmin;
+
+  /// Estados de un expediente de carrera que este cargo puede asignar.
+  List<CareerStatus> get careerStatuses => [
+        if (hasLevel(2)) ...[CareerStatus.activo, CareerStatus.enReserva],
+        if (hasLevel(3)) ...[CareerStatus.retirado, CareerStatus.egresado],
+        if (isGlobalAdmin) CareerStatus.titulado,
+      ];
+
+  bool canEditCareerRecord(StudentCareerRecord r) =>
+      (isGlobal || branchId == r.branchId) && careerStatuses.contains(r.status);
 }

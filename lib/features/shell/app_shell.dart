@@ -11,6 +11,7 @@ import '../auth/auth_controller.dart';
 const _icons = <String, IconData>{
   '/asistencias': Icons.fact_check_outlined,
   '/matriculas': Icons.how_to_reg_outlined,
+  '/personas': Icons.groups_outlined,
   '/aperturas': Icons.event_available_outlined,
   '/oferta': Icons.menu_book_outlined,
   '/sedes': Icons.apartment_outlined,

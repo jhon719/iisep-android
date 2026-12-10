@@ -9,6 +9,7 @@ import '../../data/providers.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../portal/common.dart';
+import 'cross_dialog.dart';
 
 typedef _Key = ({bool teacher, DateTime date});
 
@@ -102,6 +103,17 @@ class _RosterPageState extends ConsumerState<RosterPage> {
   void _all(AttendanceStatus status) => setState(
       () => _students = [for (final s in _students) s.withStatus(status)]);
 
+  Future<void> _addCross() async {
+    final added = await showCrossDialog(context,
+        teacher: widget.teacher,
+        date: widget.date,
+        courseId: widget.session.courseId,
+        listed: {for (final s in _students) s.studentId});
+    if (added != null && mounted) {
+      setState(() => _students = [..._students, added]);
+    }
+  }
+
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
@@ -123,20 +135,30 @@ class _RosterPageState extends ConsumerState<RosterPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(widget.session.name)),
-        body: _students.isEmpty
-            ? const EmptyState('Esta clase no tiene alumnos.')
-            : ListView(
+        body: ListView(
                 padding: const EdgeInsets.all(Tk.s4),
                 children: [
-                  OutlinedButton(
-                    onPressed: () => _all(AttendanceStatus.presente),
-                    child: const Text('Marcar a todos presentes'),
+                  if (_students.isEmpty)
+                    const EmptyState('Esta clase no tiene alumnos.')
+                  else
+                    OutlinedButton(
+                      onPressed: () => _all(AttendanceStatus.presente),
+                      child: const Text('Marcar a todos presentes'),
+                    ),
+                  const SizedBox(height: Tk.s2),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _addCross,
+                    icon: const Icon(Icons.person_add_alt, size: 18),
+                    label: const Text('Agregar alumno de otra clase'),
                   ),
                   const SizedBox(height: Tk.s3),
                   for (var i = 0; i < _students.length; i++)
                     InfoCard(
                       title: _students[i].name,
                       lines: [_students[i].document],
+                      pill: _students[i].originCourseId == null
+                          ? null
+                          : const Pill('De otra clase'),
                       footer: Wrap(
                         spacing: Tk.s2,
                         children: [

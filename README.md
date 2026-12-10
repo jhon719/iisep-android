@@ -5,7 +5,7 @@ Se conecta por defecto a `https://iisep.kodice.net.pe` con tokens Sanctum.
 
 | Perfil | Pantallas |
 |---|---|
-| Personal | Asistencias, matrículas, aperturas, oferta académica, sedes y aulas, resumen |
+| Personal | Asistencias (también de alumnos de otra clase), matrículas, personas (alumnos y sus carreras, docentes, personal), aperturas, oferta académica, sedes y aulas, resumen |
 | Docente | Pase de lista, mis clases y sus alumnos |
 | Estudiante | Mis cursos, asistencias, preinscripción |
 | Apoderado | Cursos y asistencias de sus estudiantes, preinscripción |
@@ -29,5 +29,4 @@ datos) se activan con la variable `IISEP_API`.
 
 ## Pendiente
 
-- Asistencia cruzada (alumno de otra apertura): se conserva si ya existe, pero la app aún no la registra.
-- Crear y editar docentes, personal, alumnos y carreras de cada alumno.
+- Probar en un teléfono Android real.

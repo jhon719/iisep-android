@@ -9,6 +9,7 @@ import '../features/auth/login_page.dart';
 import '../features/matriculas/aperturas_page.dart';
 import '../features/matriculas/matriculas_page.dart';
 import '../features/oferta/oferta_page.dart';
+import '../features/personas/personas_page.dart';
 import '../features/portal/available_page.dart';
 import '../features/portal/history_page.dart';
 import '../features/portal/my_courses_page.dart';
@@ -28,6 +29,7 @@ class AppRoute {
 
   static const asistencias = AppRoute('/asistencias', 'Asistencias', 1);
   static const matriculas = AppRoute('/matriculas', 'Matrículas', 2);
+  static const personas = AppRoute('/personas', 'Personas', 1);
   static const aperturas = AppRoute('/aperturas', 'Apertura de cursos', 3);
   static const oferta = AppRoute('/oferta', 'Oferta académica', 4);
   static const sedes = AppRoute('/sedes', 'Sedes y aulas', 1);
@@ -43,6 +45,7 @@ class AppRoute {
   static const staff = [
     asistencias,
     matriculas,
+    personas,
     aperturas,
     oferta,
     sedes,
@@ -107,6 +110,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
               path: AppRoute.matriculas.path,
               builder: (_, _) => const MatriculasPage()),
+          GoRoute(
+              path: AppRoute.personas.path,
+              builder: (_, _) => const PersonasPage()),
           GoRoute(
               path: AppRoute.aperturas.path,
               builder: (_, _) => const AperturasPage()),

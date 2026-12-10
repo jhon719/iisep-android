@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'models.dart';
+import 'people.dart';
 import 'portal.dart';
 import 'repositories.dart';
 import 'token_store.dart';
@@ -17,7 +18,8 @@ class ApiRepository
         EnrollmentRepository,
         ScheduleRepository,
         CatalogRepository,
-        PortalRepository {
+        PortalRepository,
+        PeopleRepository {
   ApiRepository(String baseUrl, {Dio? dio, TokenStore? tokens})
       : _dio = dio ?? Dio(),
         _tokens = tokens ?? MemoryTokenStore() {
@@ -564,6 +566,65 @@ class ApiRepository
             }
         ],
       });
+
+  @override
+  Future<CrossStudent?> findForAttendance(String document,
+      {required bool teacher, required DateTime date}) async {
+    final d = await _send('GET', '${_area(teacher)}/asistencias/buscar-dni',
+        query: {'document': document, 'date': _ymd(date)}) as Map;
+    return d['found'] == true ? CrossStudent.fromJson(d['data'] as Json) : null;
+  }
+
+  // ── Personas ────────────────────────────────────────────────────────────
+  @override
+  Future<List<Person>> people(PersonKind kind,
+          {bool includeInactive = false}) async =>
+      (await _list('/admin/${kind.path}',
+              query: includeInactive ? {'include_inactive': 1} : null))
+          .map(Person.new)
+          .toList();
+
+  @override
+  Future<Person> student(int id) async {
+    final d = await _send('GET', '/admin/alumnos/$id') as Map;
+    return Person(d['data'] as Json);
+  }
+
+  @override
+  Future<void> savePerson(PersonKind kind, Json body, {int? id}) => _send(
+        id == null ? 'POST' : 'PUT',
+        '/admin/${kind.path}${id == null ? '' : '/$id'}',
+        body: body,
+        rule: true,
+      );
+
+  @override
+  Future<void> deactivatePerson(PersonKind kind, int id) =>
+      _send('DELETE', '/admin/${kind.path}/$id', rule: true);
+  @override
+  Future<void> restorePerson(PersonKind kind, int id) =>
+      _send('PATCH', '/admin/${kind.path}/$id/reactivar', rule: true);
+
+  @override
+  Future<void> admitToCareer(
+          {required int studentId,
+          required int careerId,
+          required int branchId,
+          required CareerStatus status}) =>
+      _send('POST', '/admin/student-careers', rule: true, body: {
+        'student_id': studentId,
+        'career_id': careerId,
+        'branch_id': branchId,
+        'status': status.value,
+      });
+
+  @override
+  Future<void> setCareerStatus(int recordId, CareerStatus status) =>
+      _send('PUT', '/admin/student-careers/$recordId',
+          rule: true, body: {'status': status.value});
+  @override
+  Future<void> deleteStudentCareer(int recordId) =>
+      _send('DELETE', '/admin/student-careers/$recordId', rule: true);
 
   // ── Docente ─────────────────────────────────────────────────────────────
   @override
